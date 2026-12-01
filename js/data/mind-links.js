@@ -95,6 +95,16 @@
     { a: 'ch5/oncelik', b: 'ch8/kurtarma', why: 'Kurtarmada hangi işlemin sonlandırılacağı seçilirken işlemin önceliği ve etkileşimli ya da toplu olması ölçüt olarak kullanılır.' },
     { a: 'ch8/kacinma', b: 'ch8/graf-sema', why: 'Kaynakların tek örneği varken kaçınma, talep kenarlı kaynak tahsis grafıyla yapılır: istek ancak döngü oluşturmuyorsa verilir.' },
     { a: 'ch8/kacinma', b: 'ch8/banker', why: 'Kaynakların birden çok örneği varsa kaçınma Banker algoritmasıyla yapılır: her istek, güvenli durum korunuyorsa verilir.' },
+    // Bölüm 9 → önceki bölümler
+    { a: 'ch1/islemler', b: 'ch9/temel', why: 'Base ve limit yazmaçlarını yalnızca çekirdek modundaki ayrıcalıklı komutlar yükleyebilir; korumayı çift mod sağlar.' },
+    { a: 'ch1/depolama', b: 'ch9/temel', why: 'CPU yalnızca yazmaçlara ve ana belleğe doğrudan erişir; önbellek ikisinin arasındaki hız farkını kapatır.' },
+    { a: 'ch2/baglayici', b: 'ch9/mmu', why: 'Bağlayıcı ve yükleyici adresleri yeniden yerleştirir; dinamik bağlamada kütüphane çalışma anında bağlanır.' },
+    { a: 'ch3/pcb', b: 'ch9/tlb', why: 'Bağlam değişiminde sayfa tablosunun yeri (PTBR) PCB\'den yüklenir; ASID yoksa TLB boşaltılır.' },
+    { a: 'ch3/paylasilan-bellek', b: 'ch9/koruma', why: 'Paylaşılan bellek IPC\'si, iki işlemin sayfa tablolarının aynı çerçeveyi göstermesiyle gerçekleşir.' },
+    { a: 'ch5/oncelik', b: 'ch9/swapping', why: 'Roll out, roll in: düşük öncelikli işlem diske çıkarılır, yüksek öncelikli işlem yüklenir.' },
+    { a: 'ch9/bitisik', b: 'ch9/sayfalama', why: 'Bitişik tahsisin dış parçalanmasını sayfalama, işlemin fiziksel belleğe dağınık yerleşmesine izin vererek önler.' },
+    { a: 'ch9/tlb', b: 'ch9/hash-ters', why: 'Ters ve hash\'li tablolarda arama yavaştır; TLB ve Solaris\'teki TSB çevirinin çoğunu donanımda bitirir.' },
+    { a: 'ch9/hiyerarsik', b: 'ch9/intel-arm', why: 'IA-32 iki düzeyli (10 | 10 | 12), x86-64 dört düzeyli sayfalama kullanır; ARM section\'larda tek düzeye iner.' },
     { a: 'ch8/banker', b: 'ch8/tespit', why: 'Tespit algoritması güvenlik algoritmasının iskeletini kullanır; Need yerine o anki Request matrisiyle çalışır.' },
   ];
 })(window.OSLab = window.OSLab || {});

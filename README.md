@@ -20,6 +20,7 @@ Ders PDF'leri (Silberschatz, 10. baskı) slayt sırasıyla kısa derslere bölü
 | 6 · Senkronizasyon | ch06_TR.pdf | Kritik bölüm, Peterson, bellek bariyeri, donanım komutları, mutex, semafor, monitör, canlılık |
 | 7 · Senkronizasyon Örnekleri | ch07.pdf | Sınırlı tampon, okuyucu-yazar, filozoflar, Windows ve Linux, POSIX, Java, alternatif yaklaşımlar |
 | 8 · Kilitlenmeler | ch08_TR.pdf | Sistem modeli ve dört koşul, kaynak tahsis grafı, önleme, kaçınma ve güvenli durum, Banker algoritması, tespit, kurtarma |
+| 9 · Ana Bellek | ch09_TR.pdf, Bölüm 9 Ödevi | Base/limit ve adres bağlama, MMU, bitişik tahsis ve first/best/worst-fit, parçalanma, sayfalama, TLB ve EAT, koruma ve paylaşılan sayfalar, hiyerarşik, hash'li ve ters sayfa tabloları, Solaris, takas, Intel ve ARM · ödev soruları çözümlü |
 
 Her bölümün sonunda bir **bölüm tekrarı** gelir: önce o bölümün soruları, ardından önceki bölümlerden karışık sorular. Her sorunun üstünde kaynağı yazar: **Hocanın sorusu**, **İnternetten** (Operating System Concepts 10. baskının resmi sitesindeki çözümlü alıştırmalar, [os-book.com](https://os-book.com/OS10/practice-exercises/index-solu.html)) ya da **Ders sorusu** (derslerdeki kendini yoklama soruları). Bilinemeyen sorular sonraki tekrarlarda önce gelir.
 
@@ -115,10 +116,10 @@ js/
   synchronization.js        semafor, mutex, yarış durumu, bounded buffer
   architecture.js           sistem çağrısı adımları, bağlama/yükleme, mimari yolları
   data/info-content.js      laboratuvarların Bilgi & Sınav paneli içerikleri
-  data/lessons-ch1..8.js    ders notları (bölüm başına bir dosya)
+  data/lessons-ch1..9.js    ders notları (bölüm başına bir dosya)
   data/lessons-shell.js     shell dersleri (Bölüm 2'ye, arayüz dersinin arkasına eklenir)
   scheduler-trace.js        ders Gantt şekillerinin çizelge hesabı (SRTF ve öncelik dahil)
-  views/diagrams-mem.js     Bölüm 8 ve sonrasının şekilleri (kaynak tahsis grafı, Banker ve tespit adımları)
+  views/diagrams-mem.js     Bölüm 8 ve 9'un şekilleri (kaynak tahsis grafı, Banker, tespit, yerleştirme, sayfalama, EAT)
   data/teacher-questions.js hocanın soruları, model cevaplar, anahtar noktalar
   data/web-questions.js     bölüm tekrarları için internetten sorular (kaynak bağlantılı)
   data/review-pages.js      Hızlı Tekrar sayfa planı: hangi başlıklar aynı ekranda (sığmayan dersler nereden bölünür)

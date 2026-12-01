@@ -110,7 +110,37 @@
 
       // kurtarma yolları → bölümün karşılaştırma tablosu
       { l: 'ch8/kurtarma', secs: ['İşlem sonlandırma', 'Kaynak geri alma (resource preemption)'] },
-      { l: 'ch8/kurtarma', secs: ['Bölümün özeti'] }
+      { l: 'ch8/kurtarma', secs: ['Bölümün özeti'] },
+
+      /* ---------------------------------------------------------- 9. bölüm */
+      // kavram ve stratejiler → çözümlü örnek ve alıştırma
+      { l: 'ch9/bitisik', secs: ['', 'Değişken bölümler (variable partition)', 'Dinamik depolama tahsis problemi'] },
+      { l: 'ch9/bitisik', secs: ['Çözümlü örnek', 'Kendin çöz'] },
+
+      // kavram ve örnek → hesaplar
+      { l: 'ch9/sayfalama', secs: ['', 'Adres çevirisi', 'Slayt 9.34 – 9.35: n = 2, m = 4'] },
+      { l: 'ch9/sayfalama', secs: ['İç parçalanma hesabı', 'Kendin çöz'] },
+
+      // iki tablo türü → Solaris → ödev soruları (her biri ayrı sayfa)
+      { l: 'ch9/hash-ters', secs: ['Hash\'li sayfa tablosu', 'Ters sayfa tablosu (inverted page table)'] },
+      { l: 'ch9/hash-ters', secs: ['Oracle SPARC Solaris'] },
+      { l: 'ch9/hash-ters', secs: ['Ödev soruları (1 – 3)'], range: [0, 1], title: 'Ödev 1 · base + span' },
+      { l: 'ch9/hash-ters', secs: ['Ödev soruları (1 – 3)'], range: [1, 2], title: 'Ödev 2 · TLB, TSB ve çekirdek' },
+      { l: 'ch9/hash-ters', secs: ['Ödev soruları (1 – 3)'], range: [2, 3], title: 'Ödev 3a · karşılaştırma' },
+      { l: 'ch9/hash-ters', secs: ['Ödev soruları (1 – 3)'], range: [3, 4], title: 'Ödev 3b · neden 64 bit için uygun?' },
+
+      // genel takas → mobil sistemler
+      { l: 'ch9/swapping', secs: ['', 'Bağlam değişimi süresi', 'Kısıtlar ve günümüz'] },
+      { l: 'ch9/swapping', secs: ['Mobil sistemler', 'Kendin çöz'] },
+
+      // IA-32 → PAE, x86-64 ve ARM → ödev soruları (her biri ayrı sayfa)
+      { l: 'ch9/intel-arm', secs: ['', 'IA-32: segmentasyon + sayfalama'] },
+      { l: 'ch9/intel-arm', secs: ['PAE ve x86-64', 'ARM'] },
+      { l: 'ch9/intel-arm', secs: ['Ödev soruları (4 – 6)'], range: [0, 1], title: 'Ödev 4 · IA-32\'den x86-64\'e' },
+      { l: 'ch9/intel-arm', secs: ['Ödev soruları (4 – 6)'], range: [1, 2], title: 'Ödev 5 · IA-32 adres çevirisi' },
+      { l: 'ch9/intel-arm', secs: ['Ödev soruları (4 – 6)'], range: [2, 3], title: 'Ödev 6a · section ve iki düzeyli TLB' },
+      { l: 'ch9/intel-arm', secs: ['Ödev soruları (4 – 6)'], range: [3, 4], title: 'Ödev 6b · Intel ve ARM karşılaştırması' },
+      { l: 'ch9/intel-arm', secs: ['Bölümün özeti'], title: 'Bölüm 9 özeti' }
     ]
   };
 })(window.OSLab = window.OSLab || {});

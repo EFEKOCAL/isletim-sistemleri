@@ -1,5 +1,5 @@
 /*
- * diagrams-mem.js — Bölüm 8 (Kilitlenmeler) ve sonrasının şekilleri.
+ * diagrams-mem.js — Bölüm 8 (Kilitlenmeler), Bölüm 9 (Ana Bellek) ve sonrasının şekilleri.
  * Kaynak tahsis grafları SVG olarak koordinattan çizilir. Banker ve tespit adımları
  * algoritma burada çalıştırılarak üretilir: tablodaki sayılar ve adım metinleri elle yazılmaz.
  */
@@ -283,6 +283,200 @@
     panes: [
       { label: 'Kaynak tahsis grafı', html: rag(NW, [['R1', 'P1', 'asg cyc'], ['P1', 'R2', 'req cyc'], ['R2', 'P2', 'asg cyc'], ['P2', 'R3', 'req cyc'], ['R3', 'P3', 'asg cyc'], ['P3', 'R1', 'req cyc'], ['P4', 'R3', 'req']], 420, 320, 'Tek örnekli kaynak tahsis grafı') + LEGEND, text: 'Sade bir örnek (slayt 8.31\'deki şeklin yerine): her kaynağın tek örneği var. P1 R1\'i tutup R2\'yi, P2 R2\'yi tutup R3\'ü, P3 R3\'ü tutup R1\'i bekliyor. P4 de R3\'ü bekliyor.' },
       { label: 'Bekleme grafı', html: rag(NWF, [['P1', 'P2', 'req cyc'], ['P2', 'P3', 'req cyc'], ['P3', 'P1', 'req cyc'], ['P4', 'P3', 'req']], 420, 320, 'Bekleme grafı') + LEGEND_WF, text: 'Kaynak düğümleri kaldırılır: P<sub>i</sub> → R → P<sub>j</sub> yolu <b>P<sub>i</sub> → P<sub>j</sub></b> olur. Döngü <b>P1 → P2 → P3 → P1</b>: kaynaklar tek örnekli olduğu için <b>kilitlenme vardır</b>. P4 döngüde değil ama P3\'ü beklediği için o da hiç ilerleyemez.' }
+    ]
+  });
+  /* =============================================================== Bölüm 9: Ana Bellek */
+
+  const bx = (k, title, sub, cls) => `<div class="dg-b${cls ? ' ' + cls : ''}" data-k="${k}"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const rowOf = (...xs) => `<div class="dg-row">${xs.join('')}</div>`;
+  const arr = (t) => `<div class="dg-ar">${t || '→'}</div>`;
+
+  /* ------------------------------------------------------------ first / best / worst fit */
+
+  const HOLES = [100, 500, 200, 300, 600];
+  const REQS = [212, 417, 112, 426];
+  const ALG = {
+    first: { label: 'First-fit', pick: (free, r) => free.findIndex((f) => f >= r) },
+    best: { label: 'Best-fit', pick: (free, r) => free.reduce((b, f, i) => (f >= r && (b < 0 || f < free[b]) ? i : b), -1) },
+    worst: { label: 'Worst-fit', pick: (free, r) => free.reduce((b, f, i) => (f >= r && (b < 0 || f > free[b]) ? i : b), -1) }
+  };
+
+  reg('fit', {
+    kind: 'custom',
+    render() {
+      return `<figure class="dg dg-fit" data-dg="fit">
+        <div class="dg-tabs">${Object.entries(ALG).map(([k, a], i) => `<button type="button" class="dg-tab${i === 0 ? ' active' : ''}" data-alg="${k}">${a.label}</button>`).join('')}</div>
+        <div class="dg-stage"><div class="fit-holes"></div><div class="fit-q"></div></div>
+        <div class="dg-ctrl"><button class="btn btn-sm btn-primary" type="button" data-act="next">Sonraki isteği yerleştir ▶</button><button class="btn btn-sm btn-ghost" type="button" data-act="reset" title="Başa al">↺</button></div>
+        <figcaption class="dg-caption"></figcaption>
+      </figure>`;
+    },
+    init(el) {
+      let alg = 'first';
+      let free;
+      let parts;
+      let step;
+      const reset = () => { free = HOLES.slice(); parts = HOLES.map(() => []); step = 0; };
+      const draw = (msg) => {
+        const max = Math.max(...HOLES);
+        el.querySelector('.fit-holes').innerHTML = HOLES.map((h, i) => `<div class="fit-hole"><span class="fit-name">${h} KB</span><div class="fit-track"><div class="fit-bar" style="width:${(h / max) * 100}%">${parts[i].map((p) => `<i class="fit-used" style="flex:${p}">${p}</i>`).join('')}${free[i] ? `<i class="fit-free" style="flex:${free[i]}">${free[i]}</i>` : ''}</div></div></div>`).join('');
+        el.querySelector('.fit-q').innerHTML = `<small>İstekler:</small> ${REQS.map((r, i) => `<span class="fit-req${i < step ? ' done' : i === step ? ' cur' : ''}">${r}</span>`).join(' ')}`;
+        el.querySelector('[data-act="next"]').disabled = step >= REQS.length;
+        el.querySelector('.dg-caption').innerHTML = msg || `<b>${ALG[alg].label}</b>: ${alg === 'first' ? 'yeterince büyük <b>ilk</b> delik' : alg === 'best' ? 'yeterince büyük <b>en küçük</b> delik' : '<b>en büyük</b> delik'}. Önce kendin tahmin et, sonra yerleştir. Mavi: ayrılan, gri: kalan boşluk.`;
+      };
+      el.addEventListener('click', (ev) => {
+        const t = ev.target.closest('[data-alg],[data-act]');
+        if (!t) return;
+        if (t.dataset.alg) {
+          alg = t.dataset.alg;
+          el.querySelectorAll('[data-alg]').forEach((b) => b.classList.toggle('active', b === t));
+          reset();
+          draw();
+          return;
+        }
+        if (t.dataset.act === 'reset') { reset(); draw(); return; }
+        const r = REQS[step];
+        const i = ALG[alg].pick(free, r);
+        step++;
+        if (i < 0) {
+          draw(`<b>${r} KB</b>: hiçbir delik yeterince büyük değil (boşluklar ${free.join(', ')} KB). İstek <b>bekler</b>. Toplam boşluk ${free.reduce((a, b) => a + b, 0)} KB olduğu hâlde: <b>dış parçalanma</b>.`);
+          return;
+        }
+        const before = free[i];
+        free[i] -= r;
+        parts[i].push(r);
+        draw(`<b>${r} KB</b> → ${HOLES[i]} KB\'lık deliğe (boşluğu ${before} KB idi). Kalan <b>${free[i]} KB</b>.${step === REQS.length ? ` Bitti: <b>${ALG[alg].label}</b> sonucu bu.` : ''}`);
+      });
+      reset();
+      draw();
+    }
+  });
+
+  /* ------------------------------------------------------------ sayfalama örneği (slayt 9.35) */
+
+  const PT = [5, 6, 1, 2];
+  const LETTERS = 'abcdefghijklmnop';
+
+  reg('paging', {
+    kind: 'custom',
+    render() {
+      const logical = Array.from({ length: 16 }, (_, a) => `<i data-la="${a}"><small>${a}</small>${LETTERS[a]}</i>`).join('');
+      const table = PT.map((f, p) => `<div class="pg-row" data-p="${p}"><span>${p}</span><b>${f}</b></div>`).join('');
+      const phys = Array.from({ length: 8 }, (_, f) => {
+        const p = PT.indexOf(f);
+        return `<div class="pg-frame" data-f="${f}"><span class="pg-fn">${f}</span>${Array.from({ length: 4 }, (_, d) => `<i data-pa="${f * 4 + d}"><small>${f * 4 + d}</small>${p >= 0 ? LETTERS[p * 4 + d] : ''}</i>`).join('')}</div>`;
+      }).join('');
+      return `<figure class="dg dg-paging" data-dg="paging">
+        <label class="dg-range pg-ctl">Mantıksal adres: <b data-o="la">0</b><span class="pg-res" data-o="res"></span><input type="range" min="0" max="15" value="0" data-i="la" aria-label="Mantıksal adres"></label>
+        <div class="pg-wrap">
+          <div><div class="dg-colhead">mantıksal bellek</div><div class="pg-cells pg-log">${logical}</div></div>
+          <div><div class="dg-colhead">sayfa tablosu</div><div class="pg-table"><div class="pg-row pg-head"><span>p</span><b>f</b></div>${table}</div></div>
+          <div><div class="dg-colhead">fiziksel bellek</div><div class="pg-phys">${phys}</div></div>
+        </div>
+        <figcaption class="dg-caption"></figcaption>
+      </figure>`;
+    },
+    init(el) {
+      const input = el.querySelector('[data-i="la"]');
+      const draw = () => {
+        const a = Number(input.value);
+        const p = a >> 2;
+        const d = a & 3;
+        const f = PT[p];
+        const pa = f * 4 + d;
+        el.querySelector('[data-o="la"]').textContent = `${a} (ikili ${a.toString(2).padStart(4, '0')})`;
+        el.querySelector('[data-o="res"]').textContent = `p = ${p}, d = ${d} → çerçeve ${f} → fiziksel ${pa}`;
+        el.querySelectorAll('[data-la]').forEach((n) => n.classList.toggle('on', Number(n.dataset.la) === a));
+        el.querySelectorAll('[data-p]').forEach((n) => n.classList.toggle('on', Number(n.dataset.p) === p));
+        el.querySelectorAll('[data-f]').forEach((n) => n.classList.toggle('on', Number(n.dataset.f) === f));
+        el.querySelectorAll('[data-pa]').forEach((n) => n.classList.toggle('on', Number(n.dataset.pa) === pa));
+        el.querySelector('.dg-caption').innerHTML = `${a} = <b>${a.toString(2).padStart(4, '0').slice(0, 2)}</b>|${a.toString(2).padStart(4, '0').slice(2)}: üst 2 bit <b>p = ${p}</b>, alt 2 bit <b>d = ${d}</b>. Sayfa tablosu: sayfa ${p} → çerçeve <b>${f}</b>. Fiziksel adres = ${f} × 4 + ${d} = <b>${pa}</b> (harf "${LETTERS[a]}").`;
+      };
+      input.addEventListener('input', draw);
+      draw();
+    }
+  });
+
+  /* ------------------------------------------------------------ etkin erişim süresi */
+
+  reg('eat', {
+    kind: 'custom',
+    render() {
+      return `<figure class="dg dg-eat" data-dg="eat">
+        <label class="dg-range">TLB hit oranı α: <b data-o="h">%80</b><input type="range" min="0" max="100" value="80" data-i="h" aria-label="Hit oranı"></label>
+        <label class="dg-range">Bellek erişimi t: <b data-o="t">10 ns</b><input type="range" min="10" max="200" step="10" value="10" data-i="t" aria-label="Bellek erişim süresi"></label>
+        <label class="dg-range">TLB arama ε: <b data-o="e">0 ns</b><input type="range" min="0" max="20" value="0" data-i="e" aria-label="TLB arama süresi"></label>
+        <div class="dg-row dg-vars"><div class="dg-b dg-mini"><small>hit</small><b data-o="hit"></b></div><div class="dg-b dg-mini"><small>miss</small><b data-o="miss"></b></div><div class="dg-b dg-mini eat-main"><small>EAT</small><b data-o="eat"></b></div><div class="dg-b dg-mini"><small>yavaşlama</small><b data-o="slow"></b></div></div>
+        <figcaption class="dg-caption"></figcaption>
+      </figure>`;
+    },
+    init(el) {
+      const v = (k) => Number(el.querySelector(`[data-i="${k}"]`).value);
+      const o = (k, s) => { el.querySelector(`[data-o="${k}"]`).innerHTML = s; };
+      const r = (x) => Math.round(x * 100) / 100;
+      const draw = () => {
+        const a = v('h') / 100;
+        const t = v('t');
+        const e = v('e');
+        const hit = e + t;
+        const miss = e + 2 * t;
+        const eat = r(a * hit + (1 - a) * miss);
+        o('h', `%${v('h')}`); o('t', `${t} ns`); o('e', `${e} ns`);
+        o('hit', `${hit} ns`); o('miss', `${miss} ns`); o('eat', `${eat} ns`); o('slow', `%${r(((eat - t) / t) * 100)}`);
+        el.querySelector('.dg-caption').innerHTML = `EAT = ${a.toFixed(2)} × ${hit} + ${(1 - a).toFixed(2)} × ${miss} = <b>${eat} ns</b>. Yavaşlama, TLB\'siz tek erişime (${t} ns) göre ölçülür.`;
+      };
+      el.querySelectorAll('input').forEach((i) => i.addEventListener('input', draw));
+      draw();
+    }
+  });
+
+  /* ------------------------------------------------------------ adres bit bölmeleri */
+
+  const bits = (fields, total) => `<div class="bits">${fields.map(([name, n, desc, cls]) => `<div class="bit-f ${cls || ''}" style="flex:${n}"><b>${name}</b><span>${n} bit</span>${desc ? `<small>${desc}</small>` : ''}</div>`).join('')}</div><p class="dg-note">toplam ${total} bit</p>`;
+
+  reg('addrsplit', {
+    kind: 'tabs',
+    panes: [
+      { label: '32 bit · tek düzey', html: bits([['p', 20, 'sayfa numarası', 'b-p'], ['d', 12, 'ofset (4 KB)', 'b-d']], 32), text: '4 KB sayfa: ofset 12 bit, sayfa numarası 20 bit. Tek tabloda <b>2<sup>20</sup></b> giriş.' },
+      { label: '32 bit · iki düzey (9.48)', html: bits([['p₁', 12, 'dış tabloda indeks', 'b-p'], ['p₂', 10, 'iç tabloda konum', 'b-p2'], ['d', 10, 'ofset (1 KB)', 'b-d']], 32), text: '1 KB sayfa: d = 10 bit. 22 bitlik sayfa numarası p<sub>1</sub> = 12 ve p<sub>2</sub> = 10 bite bölünür (kitaptaki şekil). TLB miss\'te <b>3 bellek erişimi</b>: dış tablo, iç tablo, veri.' },
+      { label: '64 bit · iki düzey', html: bits([['p₁', 42, 'dış tablo: 2⁴² giriş', 'b-p'], ['p₂', 10, '', 'b-p2'], ['d', 12, '4 KB', 'b-d']], 64), text: 'İç tablolar 2<sup>10</sup> girişle bir sayfaya sığar; ama dış tablo <b>2<sup>42</sup> giriş = 2<sup>44</sup> bayt</b> olur. Kabul edilemez.' },
+      { label: '64 bit · üç düzey', html: bits([['p₁', 32, '2. dış tablo: 2³⁴ bayt', 'b-p'], ['p₂', 10, '', 'b-p2'], ['p₃', 10, '', 'b-p3'], ['d', 12, '4 KB', 'b-d']], 64), text: 'Bir dış tablo daha eklense de en dıştaki tablo <b>2<sup>34</sup> bayt</b> (16 GB) kalır ve bir çeviri <b>4 bellek erişimi</b> gerektirebilir. 64 bitte bu yüzden başka yapılar gerekir.' },
+      { label: 'x86-64 (9.72)', html: bits([['—', 16, 'kullanılmaz', 'b-x'], ['L4', 9, '', 'b-p'], ['L3', 9, '', 'b-p2'], ['L2', 9, '', 'b-p3'], ['L1', 9, '', 'b-p4'], ['d', 12, '4 KB', 'b-d']], 64), text: 'Uygulamada <b>48 bit</b> sanal adres: dört düzey × 9 bit + 12 bit ofset. L4: page map level 4, L3: sayfa dizini işaretçi tablosu, L2: sayfa dizini, L1: sayfa tablosu. Üst 16 bit kullanılmaz; bit 47\'nin kopyası olmalıdır (<b>canonical adres</b>).' }
+    ]
+  });
+
+  /* ------------------------------------------------------------ Solaris: TLB → TSB → çekirdek */
+
+  reg('solaris', {
+    kind: 'stepper',
+    intro: 'Slayt 9.57: bir sanal adres referansı. İleri ile önce hızlı yol, sonra en kötü durum.',
+    html: rowOf(bx('va', 'sanal adres', 'CPU üretir'), arr(), bx('tlb', 'TLB', 'TTE önbelleği, donanım'), arr(), bx('tsb', 'TSB', 'bellekte TTE önbelleği, donanım gezer'), arr(), bx('ker', 'çekirdek', 'iki hash tablosu: base + span')) + '<div class="dg-ar dg-ar-down">↓</div>' + rowOf(bx('pa', 'fiziksel adres', 'çeviri tamam', 'dg-mem')),
+    steps: [
+      { on: ['va', 'tlb'], text: 'Sanal adres referansı önce <b>TLB</b>\'de aranır. Hit olursa çeviri hemen biter (en sık durum).' },
+      { on: ['tlb', 'tsb'], text: '<b>TLB miss</b>: donanım bellekteki <b>TSB\'yi gezer</b> ve adrese karşılık gelen TTE\'yi arar. Çekirdek henüz devrede değil.' },
+      { on: ['tsb', 'tlb', 'pa'], text: 'TSB\'de bulunursa CPU TSB girişini <b>TLB\'ye kopyalar</b>, çeviri tamamlanır. Miss\'in çoğu böyle donanımda çözülür.' },
+      { on: ['tsb', 'ker'], text: '<b>TSB\'de de yoksa</b>: çekirdek kesilir ve ilgili <b>hash tablosunda</b> (çekirdek ya da kullanıcı) adresi kapsayan base + span girişini arar.' },
+      { on: ['ker', 'tsb'], text: 'Çekirdek bu girişten bir <b>TTE oluşturur</b> ve <b>TSB\'ye yazar</b>. Sonraki miss\'ler artık TSB\'de bulunacak.' },
+      { on: ['ker', 'tlb', 'pa'], text: 'Kesme işleyicisi kontrolü <b>MMU\'ya geri verir</b>; MMU TTE\'yi TLB\'ye alır ve çeviriyi tamamlar. Pahalı yol yalnızca ilk erişimde ödenir.' }
+    ]
+  });
+
+  /* ------------------------------------------------------------ IA-32 adres çevirisi */
+
+  reg('ia32', {
+    kind: 'stepper',
+    intro: 'Slayt 9.68 – 9.70: mantıksal adres → doğrusal adres → fiziksel adres.',
+    html: rowOf(bx('sel', 'seçici (16 bit)', 's 13 · g 1 · p 2'), bx('off', 'ofset (32 bit)')) + '<div class="dg-ar dg-ar-down">↓</div>' +
+      rowOf(bx('dt', 'tanımlayıcı tablosu', 'g = 0: GDT · g = 1: LDT'), arr(), bx('desc', 'segment tanımlayıcısı', 'taban + limit + koruma'), arr(), bx('lin', 'doğrusal adres = taban + ofset', 'p₁ 10 · p₂ 10 · d 12', 'dg-mem')) + '<div class="dg-ar dg-ar-down">↓</div>' +
+      rowOf(bx('cr3', 'CR3', 'sayfa dizininin yeri'), arr(), bx('pd', 'sayfa dizini', 'p₁ ile giriş'), arr(), bx('pt', 'sayfa tablosu', 'p₂ ile çerçeve'), arr(), bx('pa', 'fiziksel adres', 'çerçeve + d', 'dg-mem')),
+    steps: [
+      { on: ['sel', 'off'], text: 'CPU <b>mantıksal adres</b> üretir: 16 bitlik seçici ve 32 bitlik ofset. Seçicide s = segment numarası, g = GDT mi LDT mi, p = koruma.' },
+      { on: ['sel', 'dt', 'desc'], text: 'Seçici, g bitine göre <b>GDT</b> (paylaşılan) ya da <b>LDT</b> (işleme özel) tablosunda s. girişi seçer: 8 baytlık <b>segment tanımlayıcısı</b> (taban, limit, koruma).' },
+      { on: ['off', 'desc'], text: 'Ofset <b>limitle</b> karşılaştırılır; aşarsa trap. Bu segmentasyonun koruma işidir.' },
+      { on: ['desc', 'off', 'lin'], text: '<b>Doğrusal adres = taban + ofset</b> (32 bit). Segmentasyon birimi işini bitirdi.' },
+      { on: ['lin', 'cr3', 'pd'], text: 'Sayfalama birimi: 4 KB sayfada doğrusal adres 10 | 10 | 12. <b>CR3</b> sayfa dizinini gösterir; <b>p<sub>1</sub></b> dizindeki girişi seçer. (4 MB sayfada bu giriş doğrudan çerçeveyi gösterir, alt 22 bit ofset olur.)' },
+      { on: ['pd', 'pt'], text: 'Dizin girişi bir <b>sayfa tablosunu</b> gösterir; <b>p<sub>2</sub></b> o tablodaki girişi seçer ve çerçeve numarasını verir.' },
+      { on: ['pt', 'pa'], text: '<b>Fiziksel adres = çerçeve + d</b>. Sayfalama birimi IA-32\'de MMU\'nun karşılığıdır.' }
     ]
   });
 })(window.OSLab = window.OSLab || {});

@@ -119,6 +119,19 @@
         ['Kilitlenmeden kurtarma (recovery)', ['kurtarma']]
       ],
       concepts: ['request, use, release', 'dört koşul: karşılıklı dışlama, tut ve bekle, geri alınamazlık, dairesel bekleme', 'kaynak tahsis grafı', 'istek, atama ve talep kenarı', 'döngü ve kilitlenme', 'kaynak sıralaması', 'güvenli durum ve güvenli sıra', 'Banker: Available, Max, Allocation, Need', 'güvenlik algoritması', 'kaynak isteği algoritması', 'bekleme grafı', 'tespit algoritması', 'kurban seçimi ve rollback', 'livelock']
+    },
+    ch9: {
+      slide: '9.2',
+      topics: [
+        ['Geçmiş bilgiler (background)', ['temel', 'mmu']],
+        ['Bitişik bellek tahsisi (contiguous memory allocation)', ['bitisik', 'parcalanma']],
+        ['Sayfalama (paging)', ['sayfalama', 'tlb', 'koruma']],
+        ['Sayfa tablosunun yapısı', ['hiyerarsik', 'hash-ters']],
+        ['Takas (swapping)', ['swapping']],
+        ['Örnek: Intel 32 ve 64 bit mimarileri', ['intel-arm']],
+        ['Örnek: ARM mimarisi', ['intel-arm']]
+      ],
+      concepts: ['base ve limit yazmacı', 'adres bağlama: derleme, yükleme, yürütme zamanı', 'mantıksal ve fiziksel adres', 'MMU ve relocation yazmacı', 'dinamik yükleme ve bağlama', 'first-fit, best-fit, worst-fit', 'iç ve dış parçalanma', '%50 kuralı ve sıkıştırma', 'sayfa ve çerçeve', 'sayfa numarası ve ofset', 'PTBR ve TLB', 'etkin erişim süresi', 'valid-invalid biti', 'paylaşılan sayfalar', 'hiyerarşik, hash\'li ve ters sayfa tablosu', 'TSB ve TTE', 'takas ve backing store', 'LDT, GDT, PAE', 'ARM section ve micro TLB']
     }
   };
 })(window.OSLab = window.OSLab || {});
