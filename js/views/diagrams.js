@@ -757,6 +757,13 @@
       el.querySelectorAll('[data-k]').forEach((n) => n.classList.toggle('on', hl.includes(n.dataset.k)));
       cap.innerHTML = typeof info === 'object' ? info.text : info;
     });
+    // Klavye: odaklanan öğede Enter veya Boşluk tıklama gibi çalışır
+    el.querySelector('.dg-stage').addEventListener('keydown', (ev) => {
+      const t = ev.target.closest('[data-k]');
+      if (!t || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+      ev.preventDefault();
+      t.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
   }
 
   function initStepper(el, d) {

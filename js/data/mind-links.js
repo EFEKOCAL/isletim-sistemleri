@@ -105,6 +105,15 @@
     { a: 'ch9/bitisik', b: 'ch9/sayfalama', why: 'Bitişik tahsisin dış parçalanmasını sayfalama, işlemin fiziksel belleğe dağınık yerleşmesine izin vererek önler.' },
     { a: 'ch9/tlb', b: 'ch9/hash-ters', why: 'Ters ve hash\'li tablolarda arama yavaştır; TLB ve Solaris\'teki TSB çevirinin çoğunu donanımda bitirir.' },
     { a: 'ch9/hiyerarsik', b: 'ch9/intel-arm', why: 'IA-32 iki düzeyli (10 | 10 | 12), x86-64 dört düzeyli sayfalama kullanır; ARM section\'larda tek düzeye iner.' },
+    // Bölüm 10 → önceki bölümler
+    { a: 'ch3/olusturma', b: 'ch10/cow', why: 'fork() sayfaları kopyalamaz; copy-on-write ile ebeveyn ve çocuk sayfaları paylaşır, yalnızca yazılan sayfa kopyalanır.' },
+    { a: 'ch9/koruma', b: 'ch10/talep', why: 'Valid-invalid biti talep sayfalamada ikinci bir anlam kazanır: sayfa yasal ama henüz bellekte değil.' },
+    { a: 'ch9/tlb', b: 'ch10/diger', why: 'TLB erişimi = TLB boyu × sayfa boyu; çalışma kümesi TLB\'ye sığmazsa çeviriler yavaşlar.' },
+    { a: 'ch9/parcalanma', b: 'ch10/cekirdek-bellek', why: 'Buddy sistemi istekleri 2\'nin kuvvetine yuvarladığı için iç parçalanma üretir; slab bunu önler.' },
+    { a: 'ch9/swapping', b: 'ch10/thrashing', why: 'Çalışma kümelerinin toplamı belleği aşınca bir işlem askıya alınır veya takas edilir.' },
+    { a: 'ch1/coklu-program', b: 'ch10/thrashing', why: 'Çoklu programlama derecesini artırmak bir noktaya kadar CPU kullanımını artırır; sonra thrashing ile çöker.' },
+    { a: 'ch10/algoritmalar', b: 'ch10/lru-yaklasik', why: 'Gerçek LRU pahalı olduğu için referans bitiyle ikinci şans gibi yaklaşımlar kullanılır.' },
+    { a: 'ch10/degistirme', b: 'ch10/cerceve', why: 'Kurbanın yalnızca işlemin kendi çerçevelerinden mi, tüm çerçevelerden mi seçileceğini tahsis politikası belirler.' },
     { a: 'ch8/banker', b: 'ch8/tespit', why: 'Tespit algoritması güvenlik algoritmasının iskeletini kullanır; Need yerine o anki Request matrisiyle çalışır.' },
   ];
 })(window.OSLab = window.OSLab || {});

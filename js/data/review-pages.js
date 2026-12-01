@@ -140,7 +140,51 @@
       { l: 'ch9/intel-arm', secs: ['Ödev soruları (4 – 6)'], range: [1, 2], title: 'Ödev 5 · IA-32 adres çevirisi' },
       { l: 'ch9/intel-arm', secs: ['Ödev soruları (4 – 6)'], range: [2, 3], title: 'Ödev 6a · section ve iki düzeyli TLB' },
       { l: 'ch9/intel-arm', secs: ['Ödev soruları (4 – 6)'], range: [3, 4], title: 'Ödev 6b · Intel ve ARM karşılaştırması' },
-      { l: 'ch9/intel-arm', secs: ['Bölümün özeti'], title: 'Bölüm 9 özeti' }
+      { l: 'ch9/intel-arm', secs: ['Bölümün özeti'], title: 'Bölüm 9 özeti' },
+
+      /* ---------------------------------------------------------- 10. bölüm */
+      // valid-invalid biti ve adımlar → yeniden başlatma, boş çerçeve listesi
+      { l: 'ch10/talep', secs: ['', 'Valid-invalid biti', 'Sayfa hatasını işleme adımları'] },
+      { l: 'ch10/talep', secs: ['Komutu yeniden başlatma', 'Boş çerçeve listesi'] },
+
+      // 12 aşama → EAT ve örnek → alıştırmalar
+      { l: 'ch10/performans', secs: ['En kötü durumda aşamalar'] },
+      { l: 'ch10/performans', secs: ['Etkin erişim süresi', 'Örnek (slayt 10.20)'] },
+      { l: 'ch10/performans', secs: ['Kendin çöz'] },
+
+      // üç algoritma ve simülatör → LRU'nun gerçekleştirilmesi → alıştırmalar
+      { l: 'ch10/algoritmalar', secs: [''] },
+      { l: 'ch10/algoritmalar', secs: ['Belady anomalisi', 'Optimal neden kullanılmaz?', 'LRU nasıl gerçekleştirilir?'] },
+      { l: 'ch10/algoritmalar', secs: ['Kendin çöz'], range: [0, 1], title: 'FIFO, Optimal ve LRU · ısınma' },
+      { l: 'ch10/algoritmalar', secs: ['Kendin çöz'], range: [1, 3], title: 'FIFO, Optimal ve LRU · sayma ve Belady' },
+
+      // referans biti ve saat → sayma, tamponlama, uygulamalar
+      { l: 'ch10/lru-yaklasik', secs: ['', 'İkinci şans (saat) algoritması', 'Geliştirilmiş ikinci şans'] },
+      { l: 'ch10/lru-yaklasik', secs: ['Sayma algoritmaları', 'Sayfa tamponlama', 'Uygulamalar ve sayfa değiştirme'] },
+
+      // en az ve sabit tahsis → genel/yerel, geri kazanma, NUMA → alıştırma
+      { l: 'ch10/cerceve', secs: ['', 'Sabit tahsis', 'Öncelikli tahsis'] },
+      { l: 'ch10/cerceve', secs: ['Genel ve yerel değiştirme', 'Sayfaları geri kazanma (reclaiming)', 'NUMA'] },
+      { l: 'ch10/cerceve', secs: ['Kendin çöz'] },
+
+      // buddy → slab → alıştırma
+      { l: 'ch10/cekirdek-bellek', secs: ['', 'Buddy sistemi'] },
+      { l: 'ch10/cekirdek-bellek', secs: ['Slab ayırıcı', 'Linux\'ta slab', 'Kendin çöz'] },
+
+      // thrashing ve yerellik → çalışma kümesi → PFF ve alıştırma
+      { l: 'ch10/thrashing', secs: ['', 'Neden olur? Yerellik modeli'] },
+      { l: 'ch10/thrashing', secs: ['Çalışma kümesi modeli', 'Çalışma kümesini izlemek'] },
+      { l: 'ch10/thrashing', secs: ['Sayfa hatası sıklığı (PFF)', 'Kendin çöz'] },
+
+      // ön sayfalama, sayfa boyu, TLB → program yapısı, kilit, sıkıştırma → alıştırmalar
+      { l: 'ch10/diger', secs: ['', 'Ön sayfalama (prepaging)', 'Sayfa boyu', 'TLB erişimi (TLB reach)'] },
+      { l: 'ch10/diger', secs: ['Program yapısı', 'G/Ç kilidi (I/O interlock)', 'Bellek sıkıştırma (slayt 10.81 – 10.82)'] },
+      { l: 'ch10/diger', secs: ['Kendin çöz'] },
+
+      // Windows ve Solaris → bölüm özeti
+      { l: 'ch10/ornekler', secs: ['', 'Windows', 'Solaris'] },
+      { l: 'ch10/ornekler', secs: ['Bölümün özeti: sayfa değiştirme algoritmaları'], title: 'Bölüm 10 özeti · algoritmalar' },
+      { l: 'ch10/ornekler', secs: ['Bölümün özeti: thrashing\'e karşı', 'Bölümün özeti: formüller'], title: 'Bölüm 10 özeti · thrashing ve formüller' }
     ]
   };
 })(window.OSLab = window.OSLab || {});

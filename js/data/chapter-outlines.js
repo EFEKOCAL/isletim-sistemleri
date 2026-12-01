@@ -132,6 +132,22 @@
         ['Örnek: ARM mimarisi', ['intel-arm']]
       ],
       concepts: ['base ve limit yazmacı', 'adres bağlama: derleme, yükleme, yürütme zamanı', 'mantıksal ve fiziksel adres', 'MMU ve relocation yazmacı', 'dinamik yükleme ve bağlama', 'first-fit, best-fit, worst-fit', 'iç ve dış parçalanma', '%50 kuralı ve sıkıştırma', 'sayfa ve çerçeve', 'sayfa numarası ve ofset', 'PTBR ve TLB', 'etkin erişim süresi', 'valid-invalid biti', 'paylaşılan sayfalar', 'hiyerarşik, hash\'li ve ters sayfa tablosu', 'TSB ve TTE', 'takas ve backing store', 'LDT, GDT, PAE', 'ARM section ve micro TLB']
+    },
+    ch10: {
+      slide: '10.2',
+      topics: [
+        ['Geçmiş bilgiler (background)', ['temel']],
+        ['Talep sayfalama (demand paging)', ['talep', 'performans']],
+        ['Yazınca kopyala (copy-on-write)', ['cow']],
+        ['Sayfa değiştirme (page replacement)', ['degistirme', 'algoritmalar', 'lru-yaklasik']],
+        ['Çerçeve tahsisi (allocation of frames)', ['cerceve']],
+        ['Thrashing', ['thrashing']],
+        ['Bellek eşlemeli dosyalar (slaytlarda yok)', ['diger']],
+        ['Çekirdek belleği ayırma', ['cekirdek-bellek']],
+        ['Diğer etkenler', ['diger']],
+        ['İşletim sistemi örnekleri', ['ornekler']]
+      ],
+      concepts: ['sanal bellek ve sanal adres alanı', 'talep sayfalama ve lazy swapper', 'sayfa hatası adımları', 'zero-fill-on-demand', 'talep sayfalamada EAT', 'copy-on-write ve vfork', 'kirli (modify) bit', 'başvuru dizisi', 'FIFO, OPT, LRU', 'Belady anomalisi ve yığın algoritmaları', 'referans biti ve ikinci şans', 'LFU ve MFU', 'eşit, orantılı ve öncelikli tahsis', 'genel ve yerel değiştirme', 'thrashing ve yerellik', 'çalışma kümesi ve PFF', 'buddy ve slab', 'ön sayfalama, sayfa boyu, TLB erişimi', 'G/Ç kilidi']
     }
   };
 })(window.OSLab = window.OSLab || {});

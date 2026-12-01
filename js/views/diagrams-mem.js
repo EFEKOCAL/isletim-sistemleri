@@ -1,5 +1,5 @@
 /*
- * diagrams-mem.js — Bölüm 8 (Kilitlenmeler), Bölüm 9 (Ana Bellek) ve sonrasının şekilleri.
+ * diagrams-mem.js — Bölüm 8 (Kilitlenmeler), 9 (Ana Bellek) ve 10 (Sanal Bellek) şekilleri.
  * Kaynak tahsis grafları SVG olarak koordinattan çizilir. Banker ve tespit adımları
  * algoritma burada çalıştırılarak üretilir: tablodaki sayılar ve adım metinleri elle yazılmaz.
  */
@@ -477,6 +477,268 @@
       { on: ['lin', 'cr3', 'pd'], text: 'Sayfalama birimi: 4 KB sayfada doğrusal adres 10 | 10 | 12. <b>CR3</b> sayfa dizinini gösterir; <b>p<sub>1</sub></b> dizindeki girişi seçer. (4 MB sayfada bu giriş doğrudan çerçeveyi gösterir, alt 22 bit ofset olur.)' },
       { on: ['pd', 'pt'], text: 'Dizin girişi bir <b>sayfa tablosunu</b> gösterir; <b>p<sub>2</sub></b> o tablodaki girişi seçer ve çerçeve numarasını verir.' },
       { on: ['pt', 'pa'], text: '<b>Fiziksel adres = çerçeve + d</b>. Sayfalama birimi IA-32\'de MMU\'nun karşılığıdır.' }
+    ]
+  });
+  /* =============================================================== Bölüm 10: Sanal Bellek */
+
+  /* ------------------------------------------------------------ sayfa hatası adımları (slayt 10.14) */
+
+  reg('pagefault', {
+    kind: 'stepper',
+    intro: 'Slayt 10.14: <code>load M</code> komutu, bellekte olmayan bir sayfaya başvuruyor.',
+    html: rowOf(bx('cpu', 'load M', 'komut'), arr(), bx('pt', 'sayfa tablosu', 'M\'nin girişi: <b data-v="bit">i</b>'), arr(), bx('os', 'işletim sistemi', 'trap işleyicisi')) +
+      '<div class="dg-ar dg-ar-down">↓</div>' +
+      rowOf(bx('disk', 'yedek depolama', 'sayfa burada'), arr(), bx('frame', 'boş çerçeve', 'fiziksel bellek', 'dg-mem')),
+    initSet: { bit: 'i' },
+    steps: [
+      { on: ['cpu', 'pt'], text: '<b>1.</b> Komut M sayfasına başvurur. MMU sayfa tablosunda valid-invalid bitinin <b>i</b> olduğunu görür.' },
+      { on: ['pt', 'os'], text: '<b>2.</b> <b>Trap</b>: sayfa hatası. İS başka bir tabloya bakar: başvuru geçersizse işlem <b>iptal</b> edilir; burada sayfa yasal ama bellekte değil.' },
+      { on: ['os', 'disk'], text: '<b>3.</b> Sayfa yedek depolamada bulunur.' },
+      { on: ['disk', 'frame'], text: '<b>4.</b> Boş çerçeve listesinden bir çerçeve alınır ve sayfa diskten bu çerçeveye okunur. Bu sırada CPU başka işleme verilir.' },
+      { on: ['pt', 'frame'], set: { bit: 'v' }, text: '<b>5.</b> Sayfa tablosu güncellenir: girişe çerçeve numarası yazılır, bit <b>v</b> olur.' },
+      { on: ['cpu'], text: '<b>6.</b> Sayfa hatasına yol açan komut <b>yeniden başlatılır</b>; bu kez sayfa bellektedir.' }
+    ]
+  });
+
+  /* ------------------------------------------------------------ talep sayfalamada EAT */
+
+  const PF_N = [100, 1000, 10000, 100000, 400000, 1000000];
+
+  reg('pfeat', {
+    kind: 'custom',
+    render() {
+      return `<figure class="dg dg-eat dg-pfeat" data-dg="pfeat">
+        <div class="dg-tabs pf-n"><small>Sayfa hatası: her</small>${PF_N.map((n, i) => `<button type="button" class="dg-tab${n === 1000 ? ' active' : ''}" data-n="${n}">${n.toLocaleString('tr-TR')}</button>`).join('')}<small>erişimde bir</small></div>
+        <label class="dg-range">Bellek erişimi: <b data-o="m">200 ns</b><input type="range" min="50" max="300" step="50" value="200" data-i="m" aria-label="Bellek erişimi"></label>
+        <label class="dg-range">Sayfa hatası hizmeti: <b data-o="s">8 ms</b><input type="range" min="1" max="20" value="8" data-i="s" aria-label="Sayfa hatası hizmet süresi"></label>
+        <div class="dg-row dg-vars"><div class="dg-b dg-mini"><small>p</small><b data-o="p"></b></div><div class="dg-b dg-mini eat-main"><small>EAT</small><b data-o="eat"></b></div><div class="dg-b dg-mini"><small>yavaşlama</small><b data-o="slow"></b></div></div>
+        <figcaption class="dg-caption"></figcaption>
+      </figure>`;
+    },
+    init(el) {
+      let n = 1000;
+      const v = (k) => Number(el.querySelector(`[data-i="${k}"]`).value);
+      const o = (k, s) => { el.querySelector(`[data-o="${k}"]`).innerHTML = s; };
+      const tr = (x, d) => x.toLocaleString('tr-TR', { maximumFractionDigits: d });
+      const draw = () => {
+        const m = v('m');
+        const sNs = v('s') * 1e6;
+        const p = 1 / n;
+        const eat = (1 - p) * m + p * sNs;
+        const factor = eat / m;
+        o('m', `${m} ns`); o('s', `${v('s')} ms`);
+        o('p', `1/${tr(n)}`);
+        o('eat', eat >= 1000 ? `${tr(eat / 1000, 2)} µs` : `${tr(eat, 1)} ns`);
+        o('slow', factor >= 1.995 ? `${tr(factor, 1)} kat` : `%${tr((factor - 1) * 100, 1)}`);
+        el.querySelector('.dg-caption').innerHTML = `EAT = (1 − p) × ${m} + p × ${tr(sNs)} = ${m} + p × ${tr(sNs - m)} = <b>${tr(eat, 1)} ns</b>. %10 yavaşlama sınırı: p &lt; ${tr((0.1 * m) / (sNs - m), 9)} (her ${tr(Math.ceil((sNs - m) / (0.1 * m)))} erişimde birden az hata).`;
+      };
+      el.addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-n]');
+        if (!b) return;
+        n = Number(b.dataset.n);
+        el.querySelectorAll('[data-n]').forEach((x) => x.classList.toggle('active', x === b));
+        draw();
+      });
+      el.querySelectorAll('input').forEach((i) => i.addEventListener('input', draw));
+      draw();
+    }
+  });
+
+  /* ------------------------------------------------------------ copy-on-write (slayt 10.22 – 10.23) */
+
+  reg('cow', {
+    kind: 'stepper',
+    intro: 'Slayt 10.22 – 10.23: <code>fork()</code>\'tan sonra iki işlem A, B, C sayfalarını paylaşıyor.',
+    html: rowOf(bx('p1', 'işlem 1', 'sayfa tablosu: A, B, <b data-v="p1c">C</b>')) +
+      '<div class="dg-ar dg-ar-down">↓ ↑</div>' +
+      rowOf(bx('a', 'sayfa A', 'paylaşılan', 'dg-mem'), bx('b', 'sayfa B', 'paylaşılan', 'dg-mem'), bx('c', 'sayfa C', '<span data-v="cstat">paylaşılan</span>', 'dg-mem'), bx('c2', 'C\'nin kopyası', 'yalnızca işlem 1', 'dg-mem')) +
+      '<div class="dg-ar dg-ar-down">↑ ↓</div>' +
+      rowOf(bx('p2', 'işlem 2', 'sayfa tablosu: A, B, C')),
+    initSet: { p1c: 'C', cstat: 'paylaşılan' },
+    initHide: ['c2'],
+    steps: [
+      { on: ['p1', 'p2', 'a', 'b', 'c'], text: '<code>fork()</code> sayfaları <b>kopyalamaz</b>: iki işlemin sayfa tablosu da aynı çerçeveleri gösterir. Sayfalar <b>copy-on-write</b> işaretlenir (yazmaya karşı korunur).' },
+      { on: ['p1', 'c'], text: 'İşlem 1, C sayfasına <b>yazmak</b> ister. Sayfa yazmaya karşı korunduğu için trap oluşur; İS bunun bir COW sayfası olduğunu görür.' },
+      { on: ['c', 'c2'], hide: [], text: 'İS boş çerçeve havuzundan bir çerçeve alır ve C\'yi <b>kopyalar</b>.' },
+      { on: ['p1', 'c2'], hide: [], set: { p1c: 'C\'nin kopyası', cstat: 'yalnızca işlem 2' }, text: 'İşlem 1\'in sayfa tablosu kopyayı gösterir ve yazma ona yapılır. A ve B hâlâ <b>paylaşılıyor</b>: yalnızca değişen sayfa kopyalandı.' }
+    ]
+  });
+
+  /* ------------------------------------------------------------ sayfa değiştirme simülatörü */
+
+  const REF_SETS = {
+    book: { label: 'Kitap dizisi', ref: [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1] },
+    belady: { label: 'Belady dizisi', ref: [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5] },
+    ex: { label: 'Alıştırma dizisi', ref: [1, 2, 3, 4, 2, 1, 5, 6, 2, 1, 2, 3, 7, 6, 3, 2, 1, 2, 3, 6] }
+  };
+  const REPL = { FIFO: 'FIFO', OPT: 'Optimal', LRU: 'LRU' };
+
+  // Bir algoritmayı baştan sona çalıştırır; her başvuru için çerçevelerin hâlini ve açıklamayı döndürür
+  function replTrace(ref, n, alg) {
+    const frames = Array(n).fill(null);
+    const loaded = [];   // FIFO sırası
+    const out = [];
+    ref.forEach((p, t) => {
+      if (frames.includes(p)) { out.push({ frames: frames.slice(), fault: false, text: `<b>${p}</b> zaten bellekte: hata yok.` }); return; }
+      const empty = frames.indexOf(null);
+      if (empty >= 0) {
+        frames[empty] = p; loaded.push(p);
+        out.push({ frames: frames.slice(), fault: true, slot: empty, text: `<b>${p}</b> bellekte değil: <b>hata</b>. Boş çerçeveye yüklenir.` });
+        return;
+      }
+      let victim;
+      let why;
+      if (alg === 'FIFO') {
+        victim = loaded.shift();
+        why = `${victim} en önce girmişti`;
+      } else if (alg === 'OPT') {
+        const next = (x) => { const i = ref.indexOf(x, t + 1); return i < 0 ? Infinity : i; };
+        victim = frames.slice().sort((a, b) => next(b) - next(a) || frames.indexOf(a) - frames.indexOf(b))[0];
+        why = next(victim) === Infinity ? `${victim} bir daha hiç kullanılmayacak` : `${victim} en geç, ${next(victim) + 1}. başvuruda kullanılacak`;
+      } else {
+        const lastUse = (x) => { let i = t - 1; while (i >= 0 && ref[i] !== x) i--; return i; };
+        victim = frames.slice().sort((a, b) => lastUse(a) - lastUse(b))[0];
+        why = `${victim} en uzun süredir kullanılmadı (son: ${lastUse(victim) + 1}. başvuru)`;
+      }
+      const slot = frames.indexOf(victim);
+      frames[slot] = p;
+      if (alg === 'FIFO') loaded.push(p);
+      out.push({ frames: frames.slice(), fault: true, slot, text: `<b>${p}</b> bellekte değil: <b>hata</b>. Kurban <b>${victim}</b>: ${why}.` });
+    });
+    return out;
+  }
+
+  reg('repl', {
+    kind: 'custom',
+    render() {
+      return `<figure class="dg dg-repl" data-dg="repl">
+        <div class="dg-tabs">${Object.entries(REPL).map(([k, l], i) => `<button type="button" class="dg-tab${i === 0 ? ' active' : ''}" data-alg="${k}">${l}</button>`).join('')}</div>
+        <div class="rp-opts"><span><small>çerçeve:</small> ${[3, 4, 5].map((n) => `<button type="button" class="btn btn-sm${n === 3 ? ' on' : ''}" data-fr="${n}">${n}</button>`).join('')}</span>
+          <span><small>dizi:</small> ${Object.entries(REF_SETS).map(([k, s], i) => `<button type="button" class="btn btn-sm${i === 0 ? ' on' : ''}" data-set="${k}">${s.label}</button>`).join('')}</span></div>
+        <div class="dg-stage"><div class="table-wrap rp-wrap"><table class="rp-grid"></table></div></div>
+        <div class="dg-ctrl"><button class="btn btn-sm" type="button" data-act="prev">◀ Geri</button><span class="dg-count"></span><button class="btn btn-sm btn-primary" type="button" data-act="next">İleri ▶</button><button class="btn btn-sm btn-ghost" type="button" data-act="all">Tümü</button><button class="btn btn-sm btn-ghost" type="button" data-act="reset" title="Başa al">↺</button></div>
+        <figcaption class="dg-caption"></figcaption>
+      </figure>`;
+    },
+    init(el) {
+      let alg = 'FIFO';
+      let n = 3;
+      let set = 'book';
+      let step = 0;
+      let trace = [];
+      const ref = () => REF_SETS[set].ref;
+      const rebuild = () => { trace = replTrace(ref(), n, alg); step = 0; draw(); };
+      const draw = () => {
+        const r = ref();
+        const shown = trace.slice(0, step);
+        const faults = shown.filter((x) => x.fault).length;
+        const cell = (i, k) => {
+          if (i >= step) return '<td></td>';
+          const s = trace[i];
+          if (!s.fault) return '<td class="rp-hit"></td>';
+          const v = s.frames[k];
+          return `<td class="rp-f${s.slot === k ? ' rp-new' : ''}">${v === null ? '' : v}</td>`;
+        };
+        el.querySelector('.rp-grid').innerHTML =
+          `<thead><tr><th></th>${r.map((p, i) => `<th class="${i === step - 1 ? 'rp-cur' : ''}">${p}</th>`).join('')}</tr></thead><tbody>` +
+          Array.from({ length: n }, (_, k) => `<tr><th>ç${k}</th>${r.map((_, i) => cell(i, k)).join('')}</tr>`).join('') +
+          `<tr class="rp-mark"><th></th>${r.map((_, i) => `<td>${i < step && trace[i].fault ? '●' : ''}</td>`).join('')}</tr></tbody>`;
+        // Dar ekranda geçerli sütun görünür kalsın (yalnızca tablo kaydırılır, sayfa değil)
+        const wrap = el.querySelector('.rp-wrap');
+        const cur = el.querySelector('th.rp-cur');
+        if (!cur) wrap.scrollLeft = 0;
+        else {
+          const wr = wrap.getBoundingClientRect();
+          const cr = cur.getBoundingClientRect();
+          wrap.scrollLeft += cr.left + cr.width / 2 - (wr.left + wr.width / 2);
+        }
+        el.querySelector('.dg-count').textContent = `${step} / ${r.length} · hata: ${faults}`;
+        el.querySelector('[data-act="prev"]').disabled = step === 0;
+        el.querySelector('[data-act="next"]').disabled = step >= r.length;
+        el.querySelector('.dg-caption').innerHTML = step === 0
+          ? `<b>${REPL[alg]}</b>, ${n} çerçeve. Sütunlar başvurular; yalnızca hata olan sütunlarda çerçevelerin içeriği gösterilir (kitaptaki gibi); kırmızı hücre yeni yüklenen sayfa, ● sayfa hatası. Kurbanı tahmin et, sonra İleri.`
+          : step === r.length
+            ? `${trace[step - 1].text} <br>Bitti: <b>${REPL[alg]}</b>, ${n} çerçeve → <b>${faults} sayfa hatası</b>.`
+            : `${step}. başvuru: ${trace[step - 1].text}`;
+      };
+      el.addEventListener('click', (ev) => {
+        const t = ev.target.closest('[data-alg],[data-fr],[data-set],[data-act]');
+        if (!t) return;
+        if (t.dataset.alg) { alg = t.dataset.alg; el.querySelectorAll('[data-alg]').forEach((b) => b.classList.toggle('active', b === t)); rebuild(); return; }
+        if (t.dataset.fr) { n = Number(t.dataset.fr); el.querySelectorAll('[data-fr]').forEach((b) => b.classList.toggle('on', b === t)); rebuild(); return; }
+        if (t.dataset.set) { set = t.dataset.set; el.querySelectorAll('[data-set]').forEach((b) => b.classList.toggle('on', b === t)); rebuild(); return; }
+        const a = t.dataset.act;
+        if (a === 'next' && step < trace.length) step++;
+        if (a === 'prev' && step > 0) step--;
+        if (a === 'all') step = trace.length;
+        if (a === 'reset') step = 0;
+        draw();
+      });
+      rebuild();
+    }
+  });
+
+  /* ------------------------------------------------------------ ikinci şans (saat) */
+
+  const CLK = ['A', 'B', 'C', 'D', 'E'];
+  reg('clock', {
+    kind: 'stepper',
+    intro: 'Dairesel kuyrukta beş sayfa; her kutuda sayfanın referans biti. <b>▲</b> saat kolunun yeri: kol A\'da. Yeni sayfa F için kurban aranıyor.',
+    html: `<div class="dg-row clk-ring">${CLK.map((p, i) => `<div class="dg-b" data-k="k${i}"><b data-v="n${i}">${p}</b><small>ref = <span data-v="r${i}"></span></small><span class="clk-h" data-v="h${i}"></span></div>`).join('')}</div><p class="dg-note">↻ kuyruk dairesel: E\'den sonra yeniden A · ✱ yeni yüklenen sayfa</p>`,
+    initSet: { n0: 'A', n1: 'B', n2: 'C', n3: 'D', n4: 'E', r0: '1', r1: '1', r2: '0', r3: '1', r4: '0', h0: '▲', h1: '', h2: '', h3: '', h4: '' },
+    steps: [
+      { on: ['k0'], set: { r0: '0', h0: '', h1: '▲' }, text: 'A\'nın biti <b>1</b>: biti 0 yapılır, A bellekte kalır (<b>ikinci şans</b>). Kol B\'ye geçer.' },
+      { on: ['k1'], set: { r1: '0', h1: '', h2: '▲' }, text: 'B\'nin biti de <b>1</b>: 0 yapılır, kol C\'ye geçer.' },
+      { on: ['k2'], set: { n2: 'F ✱', r2: '1', h2: '', h3: '▲' }, text: 'C\'nin biti <b>0</b>: <b>kurban C</b>. F onun yerine yüklenir (başvurulduğu için biti 1). Kol D\'ye geçer.' },
+      { on: ['k3'], set: { r3: '0', h3: '', h4: '▲' }, text: 'Yeni bir hata: G gelsin. D\'nin biti 1: 0 yapılır, kol E\'ye geçer.' },
+      { on: ['k4'], set: { n4: 'G ✱', r4: '1', h4: '', h0: '▲' }, text: 'E\'nin biti <b>0</b>: <b>kurban E</b>, yerine G. Kol yeniden A\'ya döner. Biti 1 olan sayfalar bir tur daha bellekte kalabildi.' }
+    ]
+  });
+
+  /* ------------------------------------------------------------ thrashing grafiği (slayt 10.52) */
+
+  reg('thrash', {
+    kind: 'explorer',
+    hint: 'Slayt 10.52. Eğrinin iki bölümüne tıkla.',
+    html: `<div class="dg-rag"><svg viewBox="0 0 420 220" role="img" aria-label="CPU kullanımı ve çoklu programlama derecesi">
+      <line class="th-ax" x1="40" y1="190" x2="405" y2="190"/><line class="th-ax" x1="40" y1="190" x2="40" y2="15"/>
+      <text class="th-t" x="222" y="212" text-anchor="middle">çoklu programlama derecesi</text>
+      <text class="th-t" x="16" y="105" text-anchor="middle" transform="rotate(-90 16 105)">CPU kullanımı</text>
+      <g class="th-seg" data-k="up" tabindex="0" role="button" aria-label="Artan bölüm"><path d="M45 185 C 120 120, 170 50, 245 40"/><text x="150" y="150">ekledikçe artar</text></g>
+      <g class="th-seg th-bad" data-k="down" tabindex="0" role="button" aria-label="Thrashing bölümü"><path d="M245 40 C 290 35, 320 150, 400 180"/><text x="335" y="85">thrashing</text></g>
+    </svg></div>`,
+    info: {
+      up: 'Az işlem varken yenisini eklemek CPU\'nun boş kaldığı zamanı doldurur: <b>CPU kullanımı artar</b>.',
+      down: 'Bir noktadan sonra işlemlerin çalışma kümeleri belleğe sığmaz: hata oranı fırlar, herkes disk bekler, <b>CPU kullanımı çöker</b>. İS boş CPU\'yu görüp daha çok işlem eklerse durum kötüleşir. Çözüm çoklu programlama derecesini <b>düşürmektir</b>.'
+    }
+  });
+
+  /* ------------------------------------------------------------ buddy sistemi (slayt 10.61 – 10.62) */
+
+  // Etiketler sabit; C_L'nin dolu kısmı (21/32) ayrı bir çubukla gösterilir
+  const bud = (k, label, w) => `<div class="dg-b bd-b" data-k="${k}" style="flex:${w}">${k === 'cl' ? '<i class="bd-fill" data-k="clfill"></i>' : ''}<b>${label}</b></div>`;
+  const gap = (w) => `<div class="bd-gap" style="flex:${w}"></div>`;
+
+  reg('buddy', {
+    kind: 'stepper',
+    intro: 'Slayt 10.61: 256 KB\'lık bitişik parça boşta; çekirdek 21 KB istiyor.',
+    html: `<div class="bd">
+      <div class="bd-row">${bud('s', '256 KB', 256)}</div>
+      <div class="bd-row" data-k="r1">${bud('al', 'A<sub>L</sub> 128', 128)}${bud('ar', 'A<sub>R</sub> 128', 128)}</div>
+      <div class="bd-row" data-k="r2">${bud('bl', 'B<sub>L</sub> 64', 64)}${bud('br', 'B<sub>R</sub> 64', 64)}${gap(128)}</div>
+      <div class="bd-row" data-k="r3">${bud('cl', 'C<sub>L</sub> 32', 32)}${bud('cr', 'C<sub>R</sub> 32', 32)}${gap(192)}</div>
+    </div><p class="dg-note">Kırmızı çubuk: bloğun kullanılan kısmı</p>`,
+    initHide: ['r1', 'r2', 'r3', 'clfill'],
+    steps: [
+      { on: ['s'], text: '21 KB bir üst 2\'nin kuvvetine yuvarlanır: <b>32 KB</b> gerekir. 256 KB çok büyük.' },
+      { on: ['al', 'ar'], hide: ['r2', 'r3', 'clfill'], text: '256 KB iki <b>eşe (buddy)</b> bölünür: A<sub>L</sub> ve A<sub>R</sub>, 128\'er KB.' },
+      { on: ['bl', 'br'], hide: ['r3', 'clfill'], text: 'A<sub>L</sub> da bölünür: B<sub>L</sub> ve B<sub>R</sub>, 64\'er KB.' },
+      { on: ['cl', 'cr'], hide: ['clfill'], text: 'B<sub>L</sub> bölünür: C<sub>L</sub> ve C<sub>R</sub>, 32\'şer KB. Artık uygun boy var.' },
+      { on: ['cl'], hide: [], text: 'C<sub>L</sub> isteğe verilir; 21 KB dolu (kırmızı çubuk). 32 − 21 = <b>11 KB iç parçalanma</b>: buddy sisteminin eksisi.' },
+      { on: ['cl', 'cr'], hide: ['clfill'], text: 'Çekirdek belleği bırakır. C<sub>L</sub> ve eşi C<sub>R</sub> ikisi de boş.' },
+      { on: ['bl', 'br'], hide: ['r3', 'clfill'], text: 'C<sub>L</sub> + C<sub>R</sub> <b>birleşir (coalescing)</b> → B<sub>L</sub>. Eşi B<sub>R</sub> de boş.' },
+      { on: ['al', 'ar'], hide: ['r2', 'r3', 'clfill'], text: 'B<sub>L</sub> + B<sub>R</sub> → A<sub>L</sub>. Eşi A<sub>R</sub> de boş.' },
+      { on: ['s'], hide: ['r1', 'r2', 'r3', 'clfill'], text: 'A<sub>L</sub> + A<sub>R</sub> → yeniden <b>256 KB</b>. Eşlerin adresleri hesaplanabildiği için birleşme <b>hızlıdır</b>: buddy sisteminin artısı.' }
     ]
   });
 })(window.OSLab = window.OSLab || {});
