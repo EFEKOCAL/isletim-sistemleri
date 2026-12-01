@@ -41,6 +41,8 @@ Başlangıç ekranındaki **Hızlı Tekrar** düğmesi (ya da ☰ menüdeki ayn�
 
 Menüdeki **Zihin Haritası** konuların birbiriyle ilgisini kaydırmasız tek ekranda gösterir. Genel haritada ortada ders, çevresinde bölümler, uçlarda dersler; bölüm haritasında ortada bölüm, çevresinde dersler, uçlarda başlıkları vardır. Bir derse tıklayınca başka konularla ilişkileri çizilir ve alttaki şeritte nedenleriyle listelenir (`mind-links.js`, her ilişki iki dersin metnine dayanır). "Tüm ilişkiler" genel haritada hepsini birden çizer; "Alt başlıklar: gizli" başlıkları saklar, kendin hatırlayıp tıklayarak açarsın. Hızlı Tekrar sayfalarındaki **Haritada gör** o konunun haritasını açar.
 
+**Sınav Pratiği** (`#/test`) hocanın sınav biçimindedir: Bölüm 1–10'dan 372 doğru-yanlış, boşluk doldurma ve test sorusu. Bölüm, soru türü ve soru sayısı seçilir. Her cevaptan sonra kısa bir açıklama ve ilgili derse bağlantı çıkar. Yanlış yapılan sorular "Yanlışlarım" listesine girer ve üst üste iki kez doğru yapılınca çıkar. Boşluk cevapları büyük-küçük harf, Türkçe karakter ve noktalama gözetilmeden karşılaştırılır (sayısal cevaplarda "/" ve "," korunur).
+
 **Hocanın Soruları** sayfasında her sorunun model cevabı ve cevapta bulunması gereken anahtar noktalar vardır. Sorular aralıklı tekrarla çalışılır: bir soru ancak farklı günlerde iki kez bilinirse "Öğrenildi" sayılır. Kart modu ise soruları karışık sırayla sorar. İlerleme yalnızca kendi tarayıcında saklanır.
 
 ### Hocanın yeni sorularını eklemek
@@ -123,10 +125,12 @@ js/
   views/diagrams-mem.js     Bölüm 8–10'un şekilleri (kaynak tahsis grafı, Banker, tespit, yerleştirme, sayfalama, EAT, sayfa değiştirme)
   data/teacher-questions.js hocanın soruları, model cevaplar, anahtar noktalar
   data/web-questions.js     bölüm tekrarları için internetten sorular (kaynak bağlantılı)
+  data/quiz-questions.js    Sınav Pratiği: D/Y, boşluk doldurma ve test soruları (açıklamalı)
   data/review-pages.js      Hızlı Tekrar sayfa planı: hangi başlıklar aynı ekranda (sığmayan dersler nereden bölünür)
   views/review-view.js      Hızlı Tekrar: konu sayfaları, ekrana sığdırma, Bütün / Başlıklar aşamaları
   data/mind-links.js        Zihin haritasındaki konu ilişkileri (iki ders ve nedeni)
   views/mindmap-view.js     Zihin Haritası: genel ve bölüm haritaları, ilişki çizgileri
+  views/quiz-view.js        Sınav Pratiği: soru seçimi, puanlama, yanlışlar listesi
   data/exam-scope.js        yaklaşan sınavın kapsamı: hocanın işlemediği dersler "vize dışı" işaretlenir (active: false ile kapanır)
   views/learn-view.js       Ders Notları: ana sayfa, dersler, soru tekrarı
   views/diagrams.js         ders notlarındaki etkileşimli şekiller
