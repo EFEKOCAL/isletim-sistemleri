@@ -8,7 +8,7 @@
  *
  * Sayfa bölümü js/data/review-pages.js'ten gelir (bir sayfada yalnızca birbiriyle ilgili başlıklar).
  * Planda olmayan ders kendi başına bir sayfa olur; plandan kaçan başlık sona eklenir ki hiçbir bilgi
- * kaybolmasın. Kapsam (vize dışı dersler ve başlıklar) exam-scope.js'ten okunur.
+ * kaybolmasın. Kapsam (sınav dışı dersler ve başlıklar) exam-scope.js'ten okunur.
  *
  * Sığdırma: sığan en büyük yazı boyutu (MAX → MIN) ve o boyutta sığan en az sütun seçilir; sütunlar
  * dengeli dolar ve içerik sayfanın ortasında durur (boşluk sağda-solda, üstte-altta eşit).
@@ -38,7 +38,7 @@
     return secs.filter((s) => s.h || s.blocks.length);
   }
 
-  // Vize dışı başlıkları atar (exam-scope.js: from = bu başlıktan sonrası dışarıda)
+  // Kapsam dışı başlıkları atar (exam-scope.js: from = bu başlıktan sonrası dışarıda)
   function inScopeSections(ch, l) {
     const k = K();
     const st = k.scopeOf(ch, l);

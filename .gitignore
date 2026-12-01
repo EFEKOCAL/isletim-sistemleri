@@ -1,0 +1,2 @@
+# Ders PDF'leri yalnızca yerelde kaynak olarak durur, depoya girmez
+*.pdf

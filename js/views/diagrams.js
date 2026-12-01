@@ -4,6 +4,7 @@
  * Şekil türleri:
  *   explorer → öğelere tıklanınca açıklama gösterir (info[k] metin ya da {text, hl:[ek vurgu]})
  *   stepper  → adım adım ilerler; her adım data-k anahtarlarını vurgular, data-v metinlerini değiştirir
+ *              (initSet: başlangıç metinleri, geri ve ↺ bunlara döner; resetDone: yeni aşama)
  *   tabs     → sekmeli karşılaştırma
  *   custom   → kendi render/init fonksiyonu olan özel etkileşim
  */
@@ -770,6 +771,8 @@
       const vals = Object.assign({}, d.initSet || {});
       let hide = d.initHide || [];
       for (let j = 0; j <= i; j++) {
+        // resetDone: yeni bir aşama başlar; önceki adımların "tamamlandı" işaretleri silinir
+        if (d.steps[j].resetDone) done.clear();
         if (j < i) d.steps[j].on.forEach((k) => done.add(k));
         Object.assign(vals, d.steps[j].set || {});
         if (d.steps[j].hide) hide = d.steps[j].hide;

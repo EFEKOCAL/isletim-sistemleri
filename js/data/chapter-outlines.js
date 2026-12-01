@@ -106,6 +106,19 @@
         ['Alternatif yaklaşımlar (slaytlarda, listede yok)', ['alternatif']]
       ],
       concepts: ['sınırlı tampon: mutex, empty, full', 'okuyucu-yazar ve read_count', 'filozoflar ve kilitlenme', 'dispatcher nesnesi', 'atomic_t', 'POSIX mutex ve semafor', 'POSIX koşul değişkeni', 'Java synchronized', 'wait ve notify', 'ReentrantLock', 'işlemsel bellek']
+    },
+    ch8: {
+      slide: '8.2',
+      topics: [
+        ['Sistem modeli', ['model']],
+        ['Kilitlenmelerin karakterizasyonu', ['model', 'graf']],
+        ['Kilitlenmeleri ele alma yöntemleri', ['onleme']],
+        ['Kilitlenme önleme (prevention)', ['onleme']],
+        ['Kilitlenmeden kaçınma (avoidance)', ['kacinma', 'graf-sema', 'banker']],
+        ['Kilitlenme tespiti (detection)', ['tespit']],
+        ['Kilitlenmeden kurtarma (recovery)', ['kurtarma']]
+      ],
+      concepts: ['request, use, release', 'dört koşul: karşılıklı dışlama, tut ve bekle, geri alınamazlık, dairesel bekleme', 'kaynak tahsis grafı', 'istek, atama ve talep kenarı', 'döngü ve kilitlenme', 'kaynak sıralaması', 'güvenli durum ve güvenli sıra', 'Banker: Available, Max, Allocation, Need', 'güvenlik algoritması', 'kaynak isteği algoritması', 'bekleme grafı', 'tespit algoritması', 'kurban seçimi ve rollback', 'livelock']
     }
   };
 })(window.OSLab = window.OSLab || {});

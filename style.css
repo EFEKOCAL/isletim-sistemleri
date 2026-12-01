@@ -1874,6 +1874,33 @@ a.src-web:hover { text-decoration: underline; }
 
 /* durum diyagramı */
 .dg-states svg { display: block; width: 100%; max-width: 680px; margin: 0 auto; height: auto; }
+/* Kaynak tahsis grafı ve güvenli durum şekli (Bölüm 8) */
+.dg-rag svg { display: block; width: 100%; max-width: 520px; margin: 0 auto; height: auto; }
+.rg-p circle { fill: var(--panel); stroke: var(--accent); stroke-width: 1.8; }
+.rg-p text { fill: var(--text); font: 700 14px var(--mono); }
+.rg-r rect { fill: var(--panel-2); stroke: var(--accent-2); stroke-width: 1.6; }
+.rg-r .rg-rl { fill: var(--text-2); font: 700 12px var(--mono); }
+.rg-dot { fill: var(--accent-2); }
+.rg-e { stroke: var(--muted); stroke-width: 1.7; }
+.rg-e.claim { stroke: var(--text-2); stroke-width: 2; stroke-dasharray: 7 5; }
+.rg-e.hyp { stroke-dasharray: 2 5; stroke-linecap: round; stroke-width: 2.6; }
+.rg-e.cyc { stroke: var(--danger); stroke-width: 2.3; }
+#rg-arr path { fill: var(--muted); }
+#rg-arr-c path { fill: var(--danger); }
+.sz ellipse { fill: var(--danger-soft); stroke: var(--danger); stroke-width: 1.5; cursor: pointer; transition: fill 0.2s; }
+.sz-dead ellipse { fill: rgba(248, 113, 113, 0.28); }
+.sz-safe ellipse { fill: var(--ok-soft); stroke: var(--ok); }
+.sz text { fill: var(--text); font: 700 13px var(--sans); pointer-events: none; }
+.sz text.s { fill: var(--muted); font: 500 10px var(--mono); }
+.sz.on ellipse { stroke-width: 3; filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.5)); }
+.dg-bank td, .dg-bank th { text-align: center; font-family: var(--mono); white-space: nowrap; }
+.dg-bank th small { color: var(--faint); font-weight: 500; }
+.dg-bank tr.on td { background: var(--accent-soft); }
+.dg-bank tr.done td { color: var(--ok); }
+@media (max-width: 560px) {
+  .dg-bank td, .dg-bank th { padding: 5px 3px; font-size: 11.5px; }
+  .dg-bank th small { font-size: 10px; }
+}
 .st-node ellipse { fill: var(--panel); stroke: var(--border-strong); stroke-width: 1.5; transition: fill 0.25s, stroke 0.25s; }
 .st-node text { fill: var(--text); font: 700 13px var(--mono); }
 .st-node text.s { fill: var(--faint); font: 500 10px var(--sans); }

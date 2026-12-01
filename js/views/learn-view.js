@@ -111,7 +111,7 @@
     const pool = [];
     questions().filter((q) => q.lesson.split('/')[0] === ch.id)
       .forEach((q) => pool.push({ id: `tq:${q.id}`, kind: 'teacher', ch, q: q.q, a: q.a, tq: q.id, out: scopeOf(ch, ch.lessons.find((x) => x.id === q.lesson.split('/')[1])) === 'out' }));
-    // İnternet sorusu, bölümü ya da "lesson" alanındaki dersi kapsam dışıysa vize dışı sayılır
+    // İnternet sorusu, bölümü ya da "lesson" alanındaki dersi kapsam dışıysa sınav dışı sayılır
     (OSLab.webQuestions || []).filter((w) => w.ch === ch.id)
       .forEach((w) => pool.push({ id: `web:${w.id}`, kind: 'web', ch, q: w.q, a: w.a, from: w.from, url: w.url, out: !!(scope() && scope().chapters[ch.id]) || (w.lesson && scopeOf(ch, ch.lessons.find((x) => x.id === w.lesson)) === 'out') }));
     ch.lessons.forEach((l) => (l.checks || [])
@@ -471,7 +471,7 @@
 
   /* ------------------------------------------------------------ ilerleme çubuğu */
 
-  // İlerleme çubuğunda kapsam dışı derslerin altına "vize dışı" yazısı
+  // İlerleme çubuğunda kapsam dışı derslerin altına kapsam etiketi (ör. "final dışı")
   function chapterScopeTag(ch) {
     const idx = ch.lessons.map((l, i) => (scopeOf(ch, l) ? i : -1)).filter((i) => i >= 0);
     if (!scope() || !Object.keys(scope().lessons).length && !Object.keys(scope().chapters).length) return '';

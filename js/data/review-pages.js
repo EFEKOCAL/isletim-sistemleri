@@ -95,7 +95,22 @@
 
       { l: 'ch6/monitor', secs: ['', 'Koşul değişkenleri'] },
       { l: 'ch6/monitor', secs: ['Semaforlarla gerçekleştirme'] },
-      { l: 'ch6/monitor', secs: ['Hangi işlem uyandırılır?'] }
+      { l: 'ch6/monitor', secs: ['Hangi işlem uyandırılır?'] },
+
+      /* ---------------------------------------------------------- 8. bölüm */
+      // tanım ve algoritmalar → çözümlü örnek ve istekler → alıştırma
+      { l: 'ch8/banker', secs: ['', 'Veri yapıları (n işlem, m kaynak tipi)', 'Güvenlik algoritması (safety)', 'Kaynak isteği algoritması (P<sub>i</sub> için)'] },
+      { l: 'ch8/banker', secs: ['Örnek (slayt 8.26 – 8.27)', 'İstek örnekleri (slayt 8.28)'] },
+      { l: 'ch8/banker', secs: ['Kendin çöz'] },
+
+      // tek örnek (bekleme grafı) → çok örnek (algoritma ve örnek) → ne zaman çalıştırılır ve alıştırma
+      { l: 'ch8/tespit', secs: ['', 'Her kaynak tipinin tek örneği: bekleme grafı'] },
+      { l: 'ch8/tespit', secs: ['Birden çok örnek: tespit algoritması', 'Örnek (slayt 8.35 – 8.36)'] },
+      { l: 'ch8/tespit', secs: ['Tespit ne zaman çalıştırılmalı?', 'Kendin çöz'] },
+
+      // kurtarma yolları → bölümün karşılaştırma tablosu
+      { l: 'ch8/kurtarma', secs: ['İşlem sonlandırma', 'Kaynak geri alma (resource preemption)'] },
+      { l: 'ch8/kurtarma', secs: ['Bölümün özeti'] }
     ]
   };
 })(window.OSLab = window.OSLab || {});

@@ -85,6 +85,16 @@
     { a: 'ch6/semafor', b: 'ch6/donanim', why: 'wait() ve signal() atomik olmalıdır; kendileri bir kritik bölüm problemidir, atomik komutlarla korunabilir.' },
     { a: 'ch6/mutex', b: 'ch6/semafor', why: 'İkili semafor mutex gibi davranır; bekleme kuyruklu semafor ise spinlock\'taki meşgul beklemeden kaçınır.' },
     { a: 'ch6/semafor', b: 'ch6/monitor', why: 'Semaforun yanlış kullanımı monitörleri doğurdu; derleyici de monitörü semaforlarla gerçekleştirebilir.' },
-    { a: 'ch6/semafor', b: 'ch6/canlilik', why: 'S ve Q semaforlarını ters sırada wait() eden iki işlem birbirinin tuttuğunu bekler ve kilitlenir.' }
+    { a: 'ch6/semafor', b: 'ch6/canlilik', why: 'S ve Q semaforlarını ters sırada wait() eden iki işlem birbirinin tuttuğunu bekler ve kilitlenir.' },
+
+    // Bölüm 8 → önceki bölümler
+    { a: 'ch6/canlilik', b: 'ch8/model', why: 'Bölüm 6\'daki S ve Q semaforu örneği dört koşulu birden sağlar: semafor tek kişilik, her işlem birini tutup diğerini bekliyor, kimse elinden alınamıyor, bekleme dairesel.' },
+    { a: 'ch7/filozoflar', b: 'ch8/graf', why: 'Beş filozof sol çubuğunu alıp sağdakini beklerse kaynak tahsis grafında beş işlem ve beş tek örnekli kaynaktan bir döngü oluşur: kilitlenme.' },
+    { a: 'ch7/sinirli-tampon', b: 'ch8/onleme', why: 'Sınırlı tamponda önce sayan semafor, sonra mutex alma kuralı bir kaynak sıralamasıdır; ters sıra dairesel beklemeye yol açar.' },
+    { a: 'ch6/mutex', b: 'ch8/onleme', why: 'Dairesel beklemeyi önlemek için mutex kilitlerine numara verilir ve her iş parçacığı kilitleri artan sırada alır.' },
+    { a: 'ch5/oncelik', b: 'ch8/kurtarma', why: 'Kurtarmada hangi işlemin sonlandırılacağı seçilirken işlemin önceliği ve etkileşimli ya da toplu olması ölçüt olarak kullanılır.' },
+    { a: 'ch8/kacinma', b: 'ch8/graf-sema', why: 'Kaynakların tek örneği varken kaçınma, talep kenarlı kaynak tahsis grafıyla yapılır: istek ancak döngü oluşturmuyorsa verilir.' },
+    { a: 'ch8/kacinma', b: 'ch8/banker', why: 'Kaynakların birden çok örneği varsa kaçınma Banker algoritmasıyla yapılır: her istek, güvenli durum korunuyorsa verilir.' },
+    { a: 'ch8/banker', b: 'ch8/tespit', why: 'Tespit algoritması güvenlik algoritmasının iskeletini kullanır; Need yerine o anki Request matrisiyle çalışır.' },
   ];
 })(window.OSLab = window.OSLab || {});
